@@ -7,93 +7,223 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="page">
-    <header class="header">
-      <div class="header-main">
-        <h1>Painel SLA (CSV)</h1>
-        <p class="subtitle">Indicadores de atendimento e cumprimento de SLA processados localmente no navegador.</p>
+  <header class="header-band">
+    <div class="header-inner">
+      <div class="header-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+            <path d="M7.5 15.5V12"></path>
+            <path d="M12 15.5V8.5"></path>
+            <path d="M16.5 15.5V10.5"></path>
+          </svg>
+        </div>
+        <div class="header-main">
+          <div class="header-title-row">
+            <h1>Painel SLA</h1>
+            <div class="source-pill" id="sourcePill" aria-label="Base de dados ativa">
+              <span class="source-dot" aria-hidden="true"></span>
+              <span class="source-pill-label">Base:</span>
+              <strong id="sourceName">Dados fictícios de exemplo</strong>
+              <span id="sourceMeta" class="source-meta"></span>
+            </div>
+          </div>
+          <p class="subtitle">Indicadores de atendimento e cumprimento de SLA processados localmente no navegador.</p>
+        </div>
       </div>
-      <div class="header-actions">
-        <label class="btn btn-primary" for="csvFileInput">Carregar CSV</label>
-        <input id="csvFileInput" class="sr-only" type="file" accept=".csv,text/csv">
-        <button id="downloadTemplateBtn" class="btn" type="button">Baixar CSV modelo</button>
-        <button id="exportSummaryBtn" class="btn" type="button">Exportar resumo (CSV)</button>
-      </div>
-    </header>
 
-    <section class="source-bar" id="dropZone" aria-label="Origem dos dados">
-      <div class="source-info">
-        <span class="source-label">Base ativa:</span>
-        <strong id="sourceName">Dados fictícios de exemplo</strong>
-        <span id="sourceMeta" class="source-meta"></span>
+      <div class="header-actions">
+        <label class="btn btn-header-primary" for="csvFileInput">
+          <svg class="btn-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 15V4"></path>
+            <path d="m7.5 8.5 4.5-4.5 4.5 4.5"></path>
+            <path d="M4 17v1.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V17"></path>
+          </svg>
+          <span>Importar CSV</span>
+        </label>
+        <input id="csvFileInput" class="sr-only" type="file" accept=".csv,text/csv">
+
+        <button id="downloadTemplateBtn" class="btn btn-header" type="button">
+          <svg class="btn-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path>
+            <path d="M14 3v5h5"></path>
+            <path d="M12 12v6"></path>
+            <path d="m9.5 15.5 2.5 2.5 2.5-2.5"></path>
+          </svg>
+          <span>Baixar modelo</span>
+        </button>
+
+        <button id="resetSampleBtn" class="btn btn-header" type="button">
+          <svg class="btn-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          <span>Dados de exemplo</span>
+        </button>
+
+        <button id="exportSummaryBtn" class="btn btn-header" type="button">
+          <svg class="btn-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v11"></path>
+            <path d="m7.5 9.5 4.5 4.5 4.5-4.5"></path>
+            <path d="M4 17v1.5A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5V17"></path>
+          </svg>
+          <span>Exportar resumo</span>
+        </button>
       </div>
-      <div class="source-actions">
-        <span class="drop-hint">Arraste um arquivo .csv aqui ou use o botão acima</span>
-        <button id="resetSampleBtn" class="btn btn-subtle" type="button" hidden>Voltar para dados de exemplo</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="drop-strip" id="dropZone" aria-label="Importação de arquivo CSV por arrastar e soltar">
+      <div class="drop-strip-main">
+        <span class="drop-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <path d="M14 2v6h6"></path>
+            <path d="M12 18v-6"></path>
+            <path d="m9.5 14.5 2.5-2.5 2.5 2.5"></path>
+          </svg>
+        </span>
+        <span class="drop-hint">Arraste e solte um arquivo <strong>.csv</strong> aqui para atualizar os indicadores, ou use <strong>Importar CSV</strong> no topo.</span>
       </div>
+      <span class="drop-format">UTF-8 &middot; vírgula ou ponto e vírgula</span>
     </section>
 
     <div id="statusMessage" class="notice" role="status" aria-live="polite" hidden></div>
 
-    <section class="panel filters" aria-label="Filtros">
-      <div class="filter-group">
-        <label for="dateStart">Abertura de</label>
-        <input id="dateStart" type="date">
+    <section class="panel filters-panel" aria-label="Filtros">
+      <div class="filters-head">
+        <div class="filters-title">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 5h18l-7 8v5l-4 2v-7L3 5z"></path>
+          </svg>
+          <span>Filtros</span>
+        </div>
+        <button id="clearFiltersBtn" class="btn btn-subtle btn-compact" type="button">Limpar filtros</button>
       </div>
-      <div class="filter-group">
-        <label for="dateEnd">Até</label>
-        <input id="dateEnd" type="date">
-      </div>
-      <div class="filter-group">
-        <label for="teamFilter">Equipe</label>
-        <select id="teamFilter">
-          <option value="">Todas</option>
-        </select>
-      </div>
-      <div class="filter-group">
-        <label for="categoryFilter">Categoria</label>
-        <select id="categoryFilter">
-          <option value="">Todas</option>
-        </select>
-      </div>
-      <div class="filter-group">
-        <label for="statusFilter">Situação</label>
-        <select id="statusFilter">
-          <option value="todos">Todos</option>
-          <option value="aberto">Aberto</option>
-          <option value="resolvido">Resolvido</option>
-          <option value="dentro">Dentro do SLA</option>
-          <option value="fora">Fora do SLA</option>
-        </select>
-      </div>
-      <div class="filter-actions">
-        <button id="clearFiltersBtn" class="btn btn-subtle" type="button">Limpar filtros</button>
+
+      <div class="filters-grid">
+        <div class="filter-cluster filter-cluster-period">
+          <span class="filter-cluster-label">Período de abertura</span>
+          <div class="filter-period-fields">
+            <div class="filter-group">
+              <label for="dateStart">De</label>
+              <input id="dateStart" type="date">
+            </div>
+            <div class="filter-group">
+              <label for="dateEnd">Até</label>
+              <input id="dateEnd" type="date">
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-cluster filter-cluster-dims">
+          <span class="filter-cluster-label">Segmentação</span>
+          <div class="filter-dim-fields">
+            <div class="filter-group">
+              <label for="teamFilter">Equipe</label>
+              <select id="teamFilter">
+                <option value="">Todas</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label for="categoryFilter">Categoria</label>
+              <select id="categoryFilter">
+                <option value="">Todas</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label for="statusFilter">Situação</label>
+              <select id="statusFilter">
+                <option value="todos">Todos</option>
+                <option value="aberto">Aberto</option>
+                <option value="resolvido">Resolvido</option>
+                <option value="dentro">Dentro do SLA</option>
+                <option value="fora">Fora do SLA</option>
+              </select>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
     <section class="kpi-grid" aria-label="Resumo de indicadores">
-      <article class="kpi-card">
-        <span class="kpi-label">Total de chamados</span>
+      <article class="kpi-card kpi-total">
+        <div class="kpi-top">
+          <span class="kpi-label">Total de chamados</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+              <rect x="9" y="3" width="6" height="4" rx="1"></rect>
+              <path d="M9 12h6"></path>
+              <path d="M9 16h4"></path>
+            </svg>
+          </span>
+        </div>
         <strong class="kpi-value" id="kpiTotal">0</strong>
         <span class="kpi-note" id="kpiTotalNote"></span>
       </article>
-      <article class="kpi-card">
-        <span class="kpi-label">Resolvidos</span>
+
+      <article class="kpi-card kpi-resolved">
+        <div class="kpi-top">
+          <span class="kpi-label">Resolvidos</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="m8.5 12.2 2.4 2.4 4.8-4.8"></path>
+            </svg>
+          </span>
+        </div>
         <strong class="kpi-value" id="kpiResolved">0</strong>
         <span class="kpi-note" id="kpiResolvedNote"></span>
       </article>
-      <article class="kpi-card">
-        <span class="kpi-label">Dentro do SLA</span>
-        <strong class="kpi-value" id="kpiSlaPct">—</strong>
+
+      <article class="kpi-card kpi-sla" id="kpiSlaCard">
+        <div class="kpi-top">
+          <span class="kpi-label">Dentro do SLA</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+          </span>
+        </div>
+        <strong class="kpi-value" id="kpiSlaPct">&mdash;</strong>
+        <div class="kpi-meter" aria-hidden="true">
+          <div class="kpi-meter-track">
+            <div class="kpi-meter-fill" id="kpiSlaFill" style="width: 0%"></div>
+            <span class="kpi-meter-threshold" title="Meta de 80%"></span>
+          </div>
+          <span class="kpi-meter-label">Meta 80%</span>
+        </div>
         <span class="kpi-note" id="kpiSlaNote"></span>
       </article>
-      <article class="kpi-card">
-        <span class="kpi-label">Tempo médio</span>
-        <strong class="kpi-value" id="kpiAvgTime">—</strong>
+
+      <article class="kpi-card kpi-avg">
+        <div class="kpi-top">
+          <span class="kpi-label">Tempo médio</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 7v5l3.2 2"></path>
+            </svg>
+          </span>
+        </div>
+        <strong class="kpi-value" id="kpiAvgTime">&mdash;</strong>
         <span class="kpi-note" id="kpiAvgNote">Horas até resolução</span>
       </article>
-      <article class="kpi-card">
-        <span class="kpi-label">Abertos</span>
+
+      <article class="kpi-card kpi-open">
+        <div class="kpi-top">
+          <span class="kpi-label">Abertos</span>
+          <span class="kpi-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 8v4"></path>
+              <path d="M12 16h.01"></path>
+            </svg>
+          </span>
+        </div>
         <strong class="kpi-value" id="kpiOpen">0</strong>
         <span class="kpi-note" id="kpiOpenNote"></span>
       </article>
@@ -102,7 +232,10 @@
     <section class="charts-grid" aria-label="Gráficos">
       <article class="panel chart-card">
         <div class="panel-header">
-          <h2>Chamados por categoria</h2>
+          <div>
+            <h2>Chamados por categoria</h2>
+            <p class="panel-sub">Volume distribuído por cumprimento de SLA</p>
+          </div>
           <div class="legend" aria-label="Legenda">
             <span class="legend-item"><i class="swatch swatch-ok"></i>No prazo</span>
             <span class="legend-item"><i class="swatch swatch-bad"></i>Estourado</span>
@@ -114,7 +247,10 @@
 
       <article class="panel chart-card">
         <div class="panel-header">
-          <h2>Volume e SLA</h2>
+          <div>
+            <h2>Volume e SLA</h2>
+            <p class="panel-sub">Taxa sobre chamados resolvidos medidos (meta: 80%)</p>
+          </div>
           <div class="segmented" role="group" aria-label="Agrupamento">
             <button id="groupTeamBtn" class="seg-btn is-active" type="button" aria-pressed="true">Por equipe</button>
             <button id="groupAnalystBtn" class="seg-btn" type="button" aria-pressed="false">Por analista</button>
@@ -125,8 +261,14 @@
 
       <article class="panel chart-card chart-card-wide">
         <div class="panel-header">
-          <h2>Distribuição por status</h2>
-          <span class="panel-meta" id="statusChartMeta"></span>
+          <div>
+            <h2>Distribuição por status</h2>
+            <p class="panel-sub">Proporção consolidada do recorte filtrado</p>
+          </div>
+          <div class="status-header-right">
+            <span class="threshold-pill" id="slaThresholdReadout">Meta SLA: 80%</span>
+            <span class="panel-meta" id="statusChartMeta"></span>
+          </div>
         </div>
         <div id="statusChart" class="status-distribution"></div>
       </article>
@@ -134,9 +276,9 @@
 
     <section class="panel table-panel" aria-label="Tabela de chamados">
       <div class="panel-header table-header">
-        <div>
+        <div class="table-title-group">
           <h2>Chamados</h2>
-          <span class="panel-meta" id="tableCount"></span>
+          <span class="count-pill" id="tableCount"></span>
         </div>
         <div class="table-controls">
           <label for="pageSizeSelect">Linhas por página</label>
@@ -172,17 +314,17 @@
       <div class="pagination" id="paginationBar">
         <span id="pageInfo" class="panel-meta"></span>
         <div class="pagination-actions">
-          <button id="prevPageBtn" class="btn btn-subtle" type="button">Anterior</button>
-          <button id="nextPageBtn" class="btn btn-subtle" type="button">Próxima</button>
+          <button id="prevPageBtn" class="btn btn-subtle btn-compact" type="button">Anterior</button>
+          <button id="nextPageBtn" class="btn btn-subtle btn-compact" type="button">Próxima</button>
         </div>
       </div>
     </section>
 
     <footer class="footer">
-      <span>Processamento local no navegador. Nenhum dado é enviado para servidores externos.</span>
+      <span>Processamento integralmente local no navegador. Nenhum dado é enviado para servidores externos.</span>
       <span>Formato aceito: CSV UTF-8 separado por vírgula ou ponto e vírgula.</span>
     </footer>
-  </div>
+  </main>
 
   <script src="sampleData.js"></script>
   <script src="app.js"></script>
