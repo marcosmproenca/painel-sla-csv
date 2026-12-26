@@ -1,0 +1,58 @@
+/* Base fictícia de exemplo espelhando samples/chamados-exemplo.csv */
+(function (global) {
+  'use strict';
+
+  var SAMPLE_CSV = [
+    'id,titulo,data_abertura,data_fechamento,equipe,analista,categoria,prioridade,status,sla_horas,horas_resolucao',
+    'CH-1001,Falha de acesso ao e-mail corporativo,2026-10-02,2026-10-02,Suporte N1,Ana Souza,E-mail,Alta,Resolvido,4,2.5',
+    'CH-1002,Troca de teclado com teclas travando,2026-10-03,2026-10-05,Suporte N1,Bruno Lima,Hardware,Baixa,Resolvido,24,18.0',
+    'CH-1003,Oscilação de link na filial Campinas,2026-10-05,2026-10-06,Infraestrutura,Carla Mendes,Rede,Alta,Resolvido,8,11.5',
+    'CH-1004,Liberação de permissão no módulo financeiro,2026-10-06,2026-10-06,Acessos e Segurança,Gabriela Nunes,Acesso,Média,Resolvido,8,5.0',
+    'CH-1005,Erro ao emitir nota fiscal no ERP,2026-10-08,2026-10-08,Sistemas,Eduarda Alves,ERP,Alta,Resolvido,4,3.5',
+    'CH-1006,Disco próximo do limite no servidor de arquivos,2026-10-09,2026-10-10,Infraestrutura,Diego Rocha,Servidor,Alta,Resolvido,12,9.0',
+    'CH-1007,Configuração de caixa compartilhada,2026-10-12,2026-10-13,Suporte N1,Ana Souza,E-mail,Baixa,Resolvido,24,14.0',
+    'CH-1008,"Relatório de vendas lento, com timeout no fechamento",2026-10-14,2026-10-16,Sistemas,Felipe Costa,ERP,Média,Resolvido,16,22.5',
+    'CH-1009,Renovação de certificado VPN corporativa,2026-10-16,2026-10-16,Acessos e Segurança,Henrique Dias,Acesso,Média,Resolvido,12,7.5',
+    'CH-1010,Substituição de monitor com faixa vertical,2026-10-19,2026-10-21,Suporte N1,Bruno Lima,Hardware,Baixa,Resolvido,48,32.0',
+    'CH-1011,Instabilidade no switch do 3º andar,2026-10-22,2026-10-22,Infraestrutura,Carla Mendes,Rede,Alta,Resolvido,6,5.5',
+    'CH-1012,Reset de MFA para usuário recém-transferido,2026-10-26,2026-10-26,Acessos e Segurança,Gabriela Nunes,Acesso,Alta,Resolvido,4,1.5',
+    'CH-1013,Ajuste de regra de backup noturno,2026-10-28,2026-10-29,Infraestrutura,Diego Rocha,Servidor,Média,Resolvido,24,19.0',
+    'CH-1014,Falha na sincronização de estoque no ERP,2026-11-02,2026-11-03,Sistemas,Eduarda Alves,ERP,Alta,Resolvido,8,13.0',
+    'CH-1015,Bloqueio recorrente de conta no Active Directory,2026-11-03,2026-11-03,Acessos e Segurança,Henrique Dias,Acesso,Alta,Resolvido,4,3.0',
+    'CH-1016,Notebook não reconhece docking station,2026-11-04,2026-11-05,Suporte N1,Ana Souza,Hardware,Média,Resolvido,16,12.5',
+    'CH-1017,Erro de autenticação IMAP no cliente desktop,2026-11-06,2026-11-06,Suporte N1,Bruno Lima,E-mail,Média,Resolvido,8,6.0',
+    'CH-1018,Latência elevada no link principal do escritório,2026-11-09,2026-11-10,Infraestrutura,Carla Mendes,Rede,Alta,Resolvido,8,7.0',
+    'CH-1019,Parametrização de centro de custo no ERP,2026-11-10,2026-11-12,Sistemas,Felipe Costa,ERP,Baixa,Resolvido,48,36.0',
+    'CH-1020,Atualização de firmware em servidor de banco,2026-11-11,2026-11-13,Infraestrutura,Diego Rocha,Servidor,Média,Resolvido,24,29.5',
+    'CH-1021,Revogação de acessos de ex-colaborador,2026-11-12,2026-11-12,Acessos e Segurança,Gabriela Nunes,Acesso,Alta,Resolvido,4,2.0',
+    'CH-1022,Falha ao enviar anexos acima de 10 MB,2026-11-13,2026-11-14,Suporte N1,Ana Souza,E-mail,Média,Resolvido,12,15.5',
+    'CH-1023,"Abertura de porta interna para integração, setor fiscal",2026-11-16,2026-11-17,Infraestrutura,Carla Mendes,Rede,Média,Resolvido,16,10.5',
+    'CH-1024,Correção de divergência no rateio contábil,2026-11-17,2026-11-18,Sistemas,Eduarda Alves,ERP,Média,Resolvido,16,14.0',
+    'CH-1025,Troca de bateria inchada em notebook de campo,2026-11-18,2026-11-20,Suporte N1,Bruno Lima,Hardware,Alta,Resolvido,24,28.0',
+    'CH-1026,Criação de perfil de leitura para auditoria,2026-11-19,2026-11-20,Acessos e Segurança,Henrique Dias,Acesso,Baixa,Resolvido,24,11.0',
+    'CH-1027,Alerta de consumo de CPU no servidor web,2026-11-21,2026-11-21,Infraestrutura,Diego Rocha,Servidor,Alta,Resolvido,6,4.5',
+    'CH-1028,Erro ao importar planilha de folha no ERP,2026-11-23,2026-11-24,Sistemas,Felipe Costa,ERP,Alta,Resolvido,8,6.5',
+    'CH-1029,Redirecionamento incorreto em alias comercial,2026-11-25,2026-11-25,Suporte N1,Ana Souza,E-mail,Média,Resolvido,8,4.0',
+    'CH-1030,Queda intermitente no ponto de acesso da sala 2,2026-11-27,2026-11-28,Infraestrutura,Carla Mendes,Rede,Média,Resolvido,12,10.0',
+    'CH-1031,Revisão de permissões no repositório de contratos,2026-12-01,2026-12-02,Acessos e Segurança,Gabriela Nunes,Acesso,Média,Resolvido,16,12.0',
+    'CH-1032,Instalação de memória RAM em estação de projetos,2026-12-02,2026-12-04,Suporte N1,Bruno Lima,Hardware,Baixa,Resolvido,48,26.0',
+    'CH-1033,Lentidão em consultas de pedidos históricos,2026-12-03,2026-12-05,Sistemas,Eduarda Alves,ERP,Média,Resolvido,16,24.0',
+    'CH-1034,Falha na replicação entre servidores de aplicação,2026-12-04,2026-12-05,Infraestrutura,Diego Rocha,Servidor,Alta,Resolvido,8,7.5',
+    'CH-1035,E-mails externos retidos em quarentena indevida,2026-12-07,2026-12-07,Suporte N1,Ana Souza,E-mail,Alta,Resolvido,6,5.0',
+    'CH-1036,Ajuste de política de senha para prestadores,2026-12-08,2026-12-09,Acessos e Segurança,Henrique Dias,Acesso,Média,Resolvido,24,18.5',
+    'CH-1037,Configuração de VLAN para nova sala de treinamento,2026-12-09,2026-12-11,Infraestrutura,Carla Mendes,Rede,Baixa,Resolvido,48,30.0',
+    'CH-1038,Inconsistência na integração bancária de boletos,2026-12-10,2026-12-11,Sistemas,Felipe Costa,ERP,Alta,Resolvido,8,12.5',
+    'CH-1039,Substituição de webcam em sala de reunião,2026-12-12,2026-12-14,Suporte N1,Bruno Lima,Hardware,Baixa,Resolvido,48,21.0',
+    'CH-1040,Atualização de agente de monitoramento Linux,2026-12-14,2026-12-15,Infraestrutura,Diego Rocha,Servidor,Média,Resolvido,24,16.0',
+    'CH-1041,Bloqueio de IP após tentativas inválidas de login,2026-12-16,,Acessos e Segurança,Gabriela Nunes,Acesso,Alta,Aberto,4,',
+    'CH-1042,Erro ao exportar livro fiscal em XML,2026-12-17,,Sistemas,Eduarda Alves,ERP,Alta,Aberto,8,',
+    'CH-1043,Manutenção preventiva no nobreak da sala técnica,2026-12-18,,Infraestrutura,Diego Rocha,Servidor,Média,Aberto,24,',
+    'CH-1044,Falha intermitente de Wi-Fi no depósito,2026-12-19,,Infraestrutura,Carla Mendes,Rede,Média,Aberto,12,',
+    'CH-1045,Revisão de grupo de distribuição da diretoria,2026-12-20,,Suporte N1,Ana Souza,E-mail,Baixa,Aberto,24,',
+    'CH-1046,Homologação de regra de alçada de compras,2026-12-21,,Sistemas,Felipe Costa,ERP,Média,Aberto,16,',
+    'CH-1047,Auditoria trimestral de contas privilegiadas,2026-12-22,,Acessos e Segurança,Henrique Dias,Acesso,Média,Aberto,48,',
+    'CH-1048,Troca de SSD em estação do faturamento,2026-12-23,,Suporte N1,Bruno Lima,Hardware,Alta,Aberto,16,'
+  ].join('\n');
+
+  global.PAINEL_SLA_SAMPLE_CSV = SAMPLE_CSV;
+})(window);
