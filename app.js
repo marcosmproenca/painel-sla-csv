@@ -49,6 +49,7 @@
     dom.exportSummaryBtn = document.getElementById('exportSummaryBtn');
     dom.resetSampleBtn = document.getElementById('resetSampleBtn');
     dom.dropZone = document.getElementById('dropZone');
+    dom.sourcePill = document.getElementById('sourcePill');
     dom.sourceName = document.getElementById('sourceName');
     dom.sourceMeta = document.getElementById('sourceMeta');
     dom.statusMessage = document.getElementById('statusMessage');
@@ -64,6 +65,8 @@
     dom.kpiTotalNote = document.getElementById('kpiTotalNote');
     dom.kpiResolved = document.getElementById('kpiResolved');
     dom.kpiResolvedNote = document.getElementById('kpiResolvedNote');
+    dom.kpiSlaCard = document.getElementById('kpiSlaCard');
+    dom.kpiSlaFill = document.getElementById('kpiSlaFill');
     dom.kpiSlaPct = document.getElementById('kpiSlaPct');
     dom.kpiSlaNote = document.getElementById('kpiSlaNote');
     dom.kpiAvgTime = document.getElementById('kpiAvgTime');
@@ -77,6 +80,7 @@
     dom.groupAnalystBtn = document.getElementById('groupAnalystBtn');
     dom.statusChart = document.getElementById('statusChart');
     dom.statusChartMeta = document.getElementById('statusChartMeta');
+    dom.slaThresholdReadout = document.getElementById('slaThresholdReadout');
 
     dom.tableCount = document.getElementById('tableCount');
     dom.pageSizeSelect = document.getElementById('pageSizeSelect');
@@ -452,7 +456,13 @@
 
     dom.sourceName.textContent = label;
     dom.sourceMeta.textContent = '(' + records.length + (records.length === 1 ? ' chamado)' : ' chamados)');
-    dom.resetSampleBtn.hidden = !isCustom;
+    if (dom.sourcePill) {
+      dom.sourcePill.classList.toggle('is-custom', Boolean(isCustom));
+    }
+    dom.resetSampleBtn.disabled = !isCustom;
+    dom.resetSampleBtn.title = isCustom
+      ? 'Restaurar a base fictícia de exemplo'
+      : 'Você já está visualizando os dados de exemplo';
 
     populateSelect(dom.teamFilter, uniqueSorted(records, 'equipe'), 'Todas');
     populateSelect(dom.categoryFilter, uniqueSorted(records, 'categoria'), 'Todas');
@@ -544,13 +554,26 @@
       ? formatPct(metrics.resolved, metrics.total) + ' do total'
       : 'Nenhum registro';
 
-    dom.kpiSlaPct.classList.remove('is-good', 'is-alert');
+    dom.kpiSlaPct.classList.remove('is-good', 'is-warn', 'is-alert');
+    if (dom.kpiSlaCard) {
+      dom.kpiSlaCard.classList.remove('is-good', 'is-warn', 'is-alert');
+    }
     if (metrics.slaPct !== null) {
+      var slaClass = metrics.slaPct >= 80 ? 'is-good' : (metrics.slaPct >= 60 ? 'is-warn' : 'is-alert');
       dom.kpiSlaPct.textContent = formatNumber(metrics.slaPct, 1) + '%';
-      dom.kpiSlaPct.classList.add(metrics.slaPct >= 80 ? 'is-good' : 'is-alert');
+      dom.kpiSlaPct.classList.add(slaClass);
+      if (dom.kpiSlaCard) {
+        dom.kpiSlaCard.classList.add(slaClass);
+      }
+      if (dom.kpiSlaFill) {
+        dom.kpiSlaFill.style.width = Math.max(0, Math.min(100, metrics.slaPct)).toFixed(1) + '%';
+      }
       dom.kpiSlaNote.textContent = metrics.inSla + ' de ' + metrics.measured + ' resolvidos no prazo';
     } else {
       dom.kpiSlaPct.textContent = '—';
+      if (dom.kpiSlaFill) {
+        dom.kpiSlaFill.style.width = '0%';
+      }
       dom.kpiSlaNote.textContent = 'Sem resolvidos medidos';
     }
 
@@ -603,39 +626,30 @@
       });
   }
 
-  function createStackedBarSvg(segments, totalScale, height) {
-    var viewW = 1000;
-    var svg = svgEl('svg', {
-      viewBox: '0 0 ' + viewW + ' ' + height,
-      preserveAspectRatio: 'none',
-      class: height > 14 ? 'stacked-svg' : 'bar-svg',
-      'aria-hidden': 'true'
-    });
+  function createStackedBarSvg(segments, totalScale, tall) {
+    var track = el('div', tall ? 'bar-track bar-track-tall' : 'bar-track');
+    track.setAttribute('role', 'img');
 
-    svg.appendChild(svgEl('rect', {
-      x: 0,
-      y: 0,
-      width: viewW,
-      height: height,
-      rx: 2,
-      fill: '#eef1f5'
-    }));
-
-    var x = 0;
+    var tooltipParts = [];
     segments.forEach(function (seg) {
+      if (seg.label) {
+        tooltipParts.push(seg.label + ': ' + seg.value);
+      }
       if (seg.value <= 0 || totalScale <= 0) return;
-      var w = (seg.value / totalScale) * viewW;
-      svg.appendChild(svgEl('rect', {
-        x: x.toFixed(2),
-        y: 0,
-        width: w.toFixed(2),
-        height: height,
-        fill: seg.color
-      }));
-      x += w;
+      var pct = (seg.value / totalScale) * 100;
+      var bar = el('div', 'bar-seg ' + seg.cls);
+      bar.style.width = pct.toFixed(2) + '%';
+      if (seg.label) {
+        bar.title = seg.label + ': ' + seg.value + ' (' + formatPct(seg.value, totalScale) + ')';
+      }
+      track.appendChild(bar);
     });
 
-    return svg;
+    if (tooltipParts.length > 0) {
+      track.setAttribute('aria-label', tooltipParts.join(', '));
+    }
+
+    return track;
   }
 
   function renderBarList(container, groups) {
@@ -652,20 +666,30 @@
       var head = el('div', 'chart-row-head');
       head.appendChild(el('span', 'chart-row-label', g.label));
 
-      var slaText = g.measured > 0
-        ? formatPct(g.inSla, g.measured) + ' no prazo'
-        : 'sem resolvidos';
-      var statText = g.total + ' · ' + g.inSla + '/' + g.measured + ' (' + slaText + ')';
-      head.appendChild(el('span', 'chart-row-stat', statText));
+      var stats = el('span', 'chart-row-stats');
+      stats.appendChild(el('span', 'chart-row-count', g.total + ' · ' + g.inSla + '/' + g.measured));
 
-      var svg = createStackedBarSvg([
-        { value: g.inSla, color: '#1f6b47' },
-        { value: g.outSla, color: '#a32c2c' },
-        { value: g.open, color: '#8c98a6' }
-      ], maxTotal, 10);
+      var chip = el('span', 'sla-chip');
+      if (g.measured > 0) {
+        var pct = (g.inSla / g.measured) * 100;
+        chip.textContent = formatNumber(pct, 1) + '%';
+        chip.classList.add(pct >= 80 ? 'is-good' : (pct >= 60 ? 'is-warn' : 'is-alert'));
+        chip.title = g.inSla + ' de ' + g.measured + ' resolvidos dentro do SLA';
+      } else {
+        chip.textContent = '—';
+        chip.title = 'Sem chamados resolvidos com tempo medido';
+      }
+      stats.appendChild(chip);
+      head.appendChild(stats);
+
+      var bar = createStackedBarSvg([
+        { label: 'No prazo', value: g.inSla, cls: 'bar-seg-ok' },
+        { label: 'Estourado', value: g.outSla, cls: 'bar-seg-bad' },
+        { label: 'Aberto', value: g.open, cls: 'bar-seg-open' }
+      ], maxTotal, false);
 
       row.appendChild(head);
-      row.appendChild(svg);
+      row.appendChild(bar);
       container.appendChild(row);
     });
   }
@@ -679,27 +703,33 @@
         ? metrics.total + ' chamados (' + unmeasured + ' resolvido(s) sem horas informadas)'
         : metrics.total + ' chamados';
 
+    if (dom.slaThresholdReadout) {
+      dom.slaThresholdReadout.textContent = metrics.slaPct !== null
+        ? 'SLA atual: ' + formatNumber(metrics.slaPct, 1) + '% (meta 80%)'
+        : 'Meta SLA: 80%';
+    }
+
     if (metrics.total === 0) {
       dom.statusChart.appendChild(el('div', 'empty-state', 'Nenhum chamado encontrado para os filtros atuais.'));
       return;
     }
 
-    var svg = createStackedBarSvg([
-      { value: metrics.inSla, color: '#1f6b47' },
-      { value: metrics.outSla, color: '#a32c2c' },
-      { value: metrics.open, color: '#8c98a6' }
-    ], metrics.total, 20);
-    dom.statusChart.appendChild(svg);
+    var bar = createStackedBarSvg([
+      { label: 'No prazo', value: metrics.inSla, cls: 'bar-seg-ok' },
+      { label: 'Estourado', value: metrics.outSla, cls: 'bar-seg-bad' },
+      { label: 'Aberto', value: metrics.open, cls: 'bar-seg-open' }
+    ], metrics.total, true);
+    dom.statusChart.appendChild(bar);
 
     var grid = el('div', 'status-summary-grid');
     var items = [
-      { label: 'No prazo', count: metrics.inSla, swatch: 'swatch-ok' },
-      { label: 'Estourado', count: metrics.outSla, swatch: 'swatch-bad' },
-      { label: 'Aberto', count: metrics.open, swatch: 'swatch-open' }
+      { label: 'No prazo', count: metrics.inSla, swatch: 'swatch-ok', cardCls: 'is-ok' },
+      { label: 'Estourado', count: metrics.outSla, swatch: 'swatch-bad', cardCls: 'is-bad' },
+      { label: 'Aberto', count: metrics.open, swatch: 'swatch-open', cardCls: 'is-open' }
     ];
 
     items.forEach(function (it) {
-      var card = el('div', 'status-item');
+      var card = el('div', 'status-item ' + it.cardCls);
       var labelWrap = el('span', 'status-item-label');
       labelWrap.appendChild(el('i', 'swatch ' + it.swatch));
       labelWrap.appendChild(document.createTextNode(it.label));
@@ -800,6 +830,7 @@
       var badgeClass = 'badge badge-open';
       if (item.slaEstado === 'No prazo') badgeClass = 'badge badge-ok';
       else if (item.slaEstado === 'Estourado') badgeClass = 'badge badge-bad';
+      else if (item.slaEstado === 'Sem medição') badgeClass = 'badge badge-neutral';
       tdSla.appendChild(el('span', badgeClass, item.slaEstado));
       tr.appendChild(tdSla);
 
