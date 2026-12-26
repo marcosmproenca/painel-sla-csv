@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel SLA (CSV)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="header-main">
+        <h1>Painel SLA (CSV)</h1>
+        <p class="subtitle">Indicadores de atendimento e cumprimento de SLA processados localmente no navegador.</p>
+      </div>
+      <div class="header-actions">
+        <label class="btn btn-primary" for="csvFileInput">Carregar CSV</label>
+        <input id="csvFileInput" class="sr-only" type="file" accept=".csv,text/csv">
+        <button id="downloadTemplateBtn" class="btn" type="button">Baixar CSV modelo</button>
+        <button id="exportSummaryBtn" class="btn" type="button">Exportar resumo (CSV)</button>
+      </div>
+    </header>
+
+    <section class="source-bar" id="dropZone" aria-label="Origem dos dados">
+      <div class="source-info">
+        <span class="source-label">Base ativa:</span>
+        <strong id="sourceName">Dados fictícios de exemplo</strong>
+        <span id="sourceMeta" class="source-meta"></span>
+      </div>
+      <div class="source-actions">
+        <span class="drop-hint">Arraste um arquivo .csv aqui ou use o botão acima</span>
+        <button id="resetSampleBtn" class="btn btn-subtle" type="button" hidden>Voltar para dados de exemplo</button>
+      </div>
+    </section>
+
+    <div id="statusMessage" class="notice" role="status" aria-live="polite" hidden></div>
+
+    <section class="panel filters" aria-label="Filtros">
+      <div class="filter-group">
+        <label for="dateStart">Abertura de</label>
+        <input id="dateStart" type="date">
+      </div>
+      <div class="filter-group">
+        <label for="dateEnd">Até</label>
+        <input id="dateEnd" type="date">
+      </div>
+      <div class="filter-group">
+        <label for="teamFilter">Equipe</label>
+        <select id="teamFilter">
+          <option value="">Todas</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="categoryFilter">Categoria</label>
+        <select id="categoryFilter">
+          <option value="">Todas</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="statusFilter">Situação</label>
+        <select id="statusFilter">
+          <option value="todos">Todos</option>
+          <option value="aberto">Aberto</option>
+          <option value="resolvido">Resolvido</option>
+          <option value="dentro">Dentro do SLA</option>
+          <option value="fora">Fora do SLA</option>
+        </select>
+      </div>
+      <div class="filter-actions">
+        <button id="clearFiltersBtn" class="btn btn-subtle" type="button">Limpar filtros</button>
+      </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Resumo de indicadores">
+      <article class="kpi-card">
+        <span class="kpi-label">Total de chamados</span>
+        <strong class="kpi-value" id="kpiTotal">0</strong>
+        <span class="kpi-note" id="kpiTotalNote"></span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Resolvidos</span>
+        <strong class="kpi-value" id="kpiResolved">0</strong>
+        <span class="kpi-note" id="kpiResolvedNote"></span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Dentro do SLA</span>
+        <strong class="kpi-value" id="kpiSlaPct">—</strong>
+        <span class="kpi-note" id="kpiSlaNote"></span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Tempo médio</span>
+        <strong class="kpi-value" id="kpiAvgTime">—</strong>
+        <span class="kpi-note" id="kpiAvgNote">Horas até resolução</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Abertos</span>
+        <strong class="kpi-value" id="kpiOpen">0</strong>
+        <span class="kpi-note" id="kpiOpenNote"></span>
+      </article>
+    </section>
+
+    <section class="charts-grid" aria-label="Gráficos">
+      <article class="panel chart-card">
+        <div class="panel-header">
+          <h2>Chamados por categoria</h2>
+          <div class="legend" aria-label="Legenda">
+            <span class="legend-item"><i class="swatch swatch-ok"></i>No prazo</span>
+            <span class="legend-item"><i class="swatch swatch-bad"></i>Estourado</span>
+            <span class="legend-item"><i class="swatch swatch-open"></i>Aberto</span>
+          </div>
+        </div>
+        <div id="categoryChart" class="chart-list"></div>
+      </article>
+
+      <article class="panel chart-card">
+        <div class="panel-header">
+          <h2>Volume e SLA</h2>
+          <div class="segmented" role="group" aria-label="Agrupamento">
+            <button id="groupTeamBtn" class="seg-btn is-active" type="button" aria-pressed="true">Por equipe</button>
+            <button id="groupAnalystBtn" class="seg-btn" type="button" aria-pressed="false">Por analista</button>
+          </div>
+        </div>
+        <div id="groupChart" class="chart-list"></div>
+      </article>
+
+      <article class="panel chart-card chart-card-wide">
+        <div class="panel-header">
+          <h2>Distribuição por status</h2>
+          <span class="panel-meta" id="statusChartMeta"></span>
+        </div>
+        <div id="statusChart" class="status-distribution"></div>
+      </article>
+    </section>
+
+    <section class="panel table-panel" aria-label="Tabela de chamados">
+      <div class="panel-header table-header">
+        <div>
+          <h2>Chamados</h2>
+          <span class="panel-meta" id="tableCount"></span>
+        </div>
+        <div class="table-controls">
+          <label for="pageSizeSelect">Linhas por página</label>
+          <select id="pageSizeSelect">
+            <option value="15">15</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="ticketsTable">
+          <thead>
+            <tr>
+              <th scope="col"><button class="sort-btn" type="button" data-sort="id">ID</button></th>
+              <th scope="col"><button class="sort-btn" type="button" data-sort="titulo">Título</button></th>
+              <th scope="col"><button class="sort-btn" type="button" data-sort="dataAbertura">Abertura</button></th>
+              <th scope="col"><button class="sort-btn" type="button" data-sort="dataFechamento">Fechamento</button></th>
+              <th scope="col"><button class="sort-btn" type="button" data-sort="equipe">Equipe</button></th>
+              <th scope="col"><button class="sort-btn" type="button" data-sort="analista">Analista</button></th>
+              <th scope="col"><button class="sort-btn" type="button" data-sort="categoria">Categoria</button></th>
+              <th scope="col"><button class="sort-btn" type="button" data-sort="status">Status</button></th>
+              <th scope="col" class="num"><button class="sort-btn" type="button" data-sort="slaHoras">SLA (h)</button></th>
+              <th scope="col" class="num"><button class="sort-btn" type="button" data-sort="horasResolucao">Resolução (h)</button></th>
+              <th scope="col"><button class="sort-btn" type="button" data-sort="slaEstado">Situação SLA</button></th>
+            </tr>
+          </thead>
+          <tbody id="ticketsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="pagination" id="paginationBar">
+        <span id="pageInfo" class="panel-meta"></span>
+        <div class="pagination-actions">
+          <button id="prevPageBtn" class="btn btn-subtle" type="button">Anterior</button>
+          <button id="nextPageBtn" class="btn btn-subtle" type="button">Próxima</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Processamento local no navegador. Nenhum dado é enviado para servidores externos.</span>
+      <span>Formato aceito: CSV UTF-8 separado por vírgula ou ponto e vírgula.</span>
+    </footer>
+  </div>
+
+  <script src="sampleData.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
